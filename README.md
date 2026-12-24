@@ -2,6 +2,10 @@
 
 十二生肖工具的 apt 软件源，支持 Debian 和 Ubuntu，amd64 和 arm64。
 
+目前提供 **rooster-agent**：看好几台 Linux 机器的监控的采集端，装在每台机器上采集 CPU、内存、温度、硬盘健康、流量、容器、系统服务、进程和错误日志。rooster 本体还在测试中，源码暂未公开。
+
+安装出问题或有建议，到本仓库的 [Issues](https://github.com/chinese-zodiac-dev/downloads/issues) 反馈。
+
 ## 安装
 
 每台机器先添加一次软件源：
