@@ -1,0 +1,6 @@
+Archive: stable
+Component: main
+Origin: chinese-zodiac-dev
+Label: chinese-zodiac-dev
+Architecture: arm64
+Description: 十二生肖工具的 apt 软件源

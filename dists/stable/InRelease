@@ -1,0 +1,39 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: chinese-zodiac-dev
+Label: chinese-zodiac-dev
+Suite: stable
+Codename: stable
+Date: Thu, 24 Dec 2026 08:38:15 UTC
+Architectures: amd64 arm64
+Components: main
+Description: 十二生肖工具的 apt 软件源
+MD5Sum:
+ 01fdeba601cf5260c6e41c89729311ef 491 main/binary-amd64/Packages
+ b7d7c117271f8d0dd23aff6e821f8d0f 383 main/binary-amd64/Packages.gz
+ 3f4081be2333fe7dd820f6809ffd4ed2 154 main/binary-amd64/Release
+ 07165fbbfb024daf3946110235c517ef 491 main/binary-arm64/Packages
+ 3c32840904d12a48a3a81aa535d305a9 381 main/binary-arm64/Packages.gz
+ 2a32f308f65a06ef49209fe28d51b5d5 154 main/binary-arm64/Release
+SHA1:
+ 65b2b3a8ef21c4c99bb7fc1834ef7a2b517ab19e 491 main/binary-amd64/Packages
+ 765ad4ee891f79d2e9c38420f23798c694480c88 383 main/binary-amd64/Packages.gz
+ bdd56f901af06b8ce68e5042733eef223182ced8 154 main/binary-amd64/Release
+ e2779bc2767761336f3b477f5c6142376626015b 491 main/binary-arm64/Packages
+ ea6033ab76b9d7b34d6823482a1ded47d5c6aaee 381 main/binary-arm64/Packages.gz
+ 28c426396f2fa1cb93a527ba64c47bd4d90f8c3c 154 main/binary-arm64/Release
+SHA256:
+ 85bf1a2853652167a4e16a39ed355d2dc3d95c3d454a8ad7ab8f374181434311 491 main/binary-amd64/Packages
+ 2821414bd8f60cda25156085518354e51816cfe67f05ad1010e7b9eba9c2e497 383 main/binary-amd64/Packages.gz
+ f9b00b2e183f81ded77b74c985ae87cb5cf259f2d618f38aa940ec5e87abb887 154 main/binary-amd64/Release
+ 99707d385a18ca7ba7f276a77e0ed74eb55fca00a8fa94096b5e3f5980047618 491 main/binary-arm64/Packages
+ ff1692c4943e1a40bf1022a726280216a7f31c46af817186d9f0b414b8267fae 381 main/binary-arm64/Packages.gz
+ 626b2bd078bfcc126c1a14c17699106b0a28d493001bf6355fb179df542d5ed2 154 main/binary-arm64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQRGN7cU3uUatfMSApObL6fsMPhMUwUCayzZ9wAKCRCbL6fsMPhM
+Uwk9AQCVD8Fx4l6Wx8PC3dQQth3oHk1UtlbyFjV3NIP2+phTawD9HvFR8znu33rY
+nvXU6VruHiKKsxhjbEwQ3M9gDGegIg4=
+=epW8
+-----END PGP SIGNATURE-----

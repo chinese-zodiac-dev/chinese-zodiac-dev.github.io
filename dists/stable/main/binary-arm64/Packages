@@ -1,0 +1,16 @@
+Package: rooster-agent
+Version: 0.0.1+20261224080929
+Architecture: arm64
+Maintainer: chinese-zodiac-dev
+Installed-Size: 3717
+Depends: 
+Suggests: smartmontools
+Priority: optional
+Section: admin
+Filename: pool/main/r/rooster-agent/rooster-agent_0.0.1+20261224080929_arm64.deb
+Size: 1478588
+SHA256: 90eafee5253f7daad07040952775cf0574ebf92179c6f43105138345d0019f31
+SHA1: 7860214a8c0857617dfc2964f8dc588030280104
+MD5sum: b81cd9451310c07ea3c7ba39f3015ae5
+Description: 采集主机状态并上报
+
