@@ -5,35 +5,35 @@ Origin: chinese-zodiac-dev
 Label: chinese-zodiac-dev
 Suite: stable
 Codename: stable
-Date: Thu, 24 Dec 2026 08:38:15 UTC
+Date: Thu, 24 Dec 2026 10:00:37 UTC
 Architectures: amd64 arm64
 Components: main
 Description: 十二生肖工具的 apt 软件源
 MD5Sum:
- 01fdeba601cf5260c6e41c89729311ef 491 main/binary-amd64/Packages
- b7d7c117271f8d0dd23aff6e821f8d0f 383 main/binary-amd64/Packages.gz
+ 9228f0277cd6bcc91c44e2a14ab439b3 491 main/binary-amd64/Packages
+ 52119225ceeb7b95e36f1ae07df17b78 384 main/binary-amd64/Packages.gz
  3f4081be2333fe7dd820f6809ffd4ed2 154 main/binary-amd64/Release
- 07165fbbfb024daf3946110235c517ef 491 main/binary-arm64/Packages
- 3c32840904d12a48a3a81aa535d305a9 381 main/binary-arm64/Packages.gz
+ 2feb8e1eb09ed916bf31ae013ed11ff0 491 main/binary-arm64/Packages
+ d9e00cb7c980a24d93d7eb32beaa0b5e 385 main/binary-arm64/Packages.gz
  2a32f308f65a06ef49209fe28d51b5d5 154 main/binary-arm64/Release
 SHA1:
- 65b2b3a8ef21c4c99bb7fc1834ef7a2b517ab19e 491 main/binary-amd64/Packages
- 765ad4ee891f79d2e9c38420f23798c694480c88 383 main/binary-amd64/Packages.gz
+ e0260a440e2b584a40b320afa00e1b0591b59318 491 main/binary-amd64/Packages
+ 7c46054e225d95e5e0e6d0a94753b160ebef8b03 384 main/binary-amd64/Packages.gz
  bdd56f901af06b8ce68e5042733eef223182ced8 154 main/binary-amd64/Release
- e2779bc2767761336f3b477f5c6142376626015b 491 main/binary-arm64/Packages
- ea6033ab76b9d7b34d6823482a1ded47d5c6aaee 381 main/binary-arm64/Packages.gz
+ 76cd578483ad4c5aef68c2eb44d4c8321cdd1612 491 main/binary-arm64/Packages
+ c49af7c363df7e8eef1245f3fef28bba3a58b7f6 385 main/binary-arm64/Packages.gz
  28c426396f2fa1cb93a527ba64c47bd4d90f8c3c 154 main/binary-arm64/Release
 SHA256:
- 85bf1a2853652167a4e16a39ed355d2dc3d95c3d454a8ad7ab8f374181434311 491 main/binary-amd64/Packages
- 2821414bd8f60cda25156085518354e51816cfe67f05ad1010e7b9eba9c2e497 383 main/binary-amd64/Packages.gz
+ 4e7a18fabf0047b9573b7be1f2d6551403fa9a04882e02780cb586a7a67063ec 491 main/binary-amd64/Packages
+ 14ba6bcd41212a6d9b0b6729b8fef1b5f3d60c43a25940f48cc54bd3f07c08c4 384 main/binary-amd64/Packages.gz
  f9b00b2e183f81ded77b74c985ae87cb5cf259f2d618f38aa940ec5e87abb887 154 main/binary-amd64/Release
- 99707d385a18ca7ba7f276a77e0ed74eb55fca00a8fa94096b5e3f5980047618 491 main/binary-arm64/Packages
- ff1692c4943e1a40bf1022a726280216a7f31c46af817186d9f0b414b8267fae 381 main/binary-arm64/Packages.gz
+ ffb582c5c588d9b16f5abfd1a24e5c170501b076e68534c7b585ec48ea215526 491 main/binary-arm64/Packages
+ 0856d9ad22040bd7e4f4aab7a9fc3bf913806d5c793192df877895e2929be81b 385 main/binary-arm64/Packages.gz
  626b2bd078bfcc126c1a14c17699106b0a28d493001bf6355fb179df542d5ed2 154 main/binary-arm64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQRGN7cU3uUatfMSApObL6fsMPhMUwUCayzZ9wAKCRCbL6fsMPhM
-Uwk9AQCVD8Fx4l6Wx8PC3dQQth3oHk1UtlbyFjV3NIP2+phTawD9HvFR8znu33rY
-nvXU6VruHiKKsxhjbEwQ3M9gDGegIg4=
-=epW8
+iHUEARYKAB0WIQRGN7cU3uUatfMSApObL6fsMPhMUwUCayztRQAKCRCbL6fsMPhM
+Uw/LAQDbR5QYTojbYz2Ulb/jAr7Vsr7mnM9p8U8UNEy9+kzjEwEA30US5JpW5POe
+hIM0zqTs/YuFLNj1Vxk40GUoU80ioQA=
+=S5r2
 -----END PGP SIGNATURE-----
