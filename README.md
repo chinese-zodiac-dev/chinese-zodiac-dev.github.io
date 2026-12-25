@@ -1,18 +1,18 @@
-# downloads
+# 十二生肖工具
 
-十二生肖工具的 apt 软件源，支持 Debian 和 Ubuntu，amd64 和 arm64。
+一个生肖，一个工具。这里是首页和 apt 软件源，支持 Debian 和 Ubuntu，amd64 和 arm64。
 
 目前有一个工具 **rooster-agent**：装在 Linux 机器上，用一条命令看它的 CPU、内存、温度、硬盘健康、流量、容器、系统服务、进程和错误日志。多台机器可以汇总到 rooster server 的网页上看，server 还在测试中，源码不公开。
 
-更多用法见[首页](https://chinese-zodiac-dev.github.io/downloads/)，安装出问题或有建议，到 [Issues](https://github.com/chinese-zodiac-dev/downloads/issues) 反馈。
+更多用法见[首页](https://chinese-zodiac-dev.github.io/)，安装出问题或有建议，到 [Issues](https://github.com/chinese-zodiac-dev/chinese-zodiac-dev.github.io/issues) 反馈。
 
 ## 安装和升级
 
 每台机器先添加一次软件源：
 
 ```bash
-sudo curl -fsSLo /etc/apt/keyrings/zodiac.asc https://chinese-zodiac-dev.github.io/downloads/key.asc
-echo "deb [signed-by=/etc/apt/keyrings/zodiac.asc] https://chinese-zodiac-dev.github.io/downloads stable main" | sudo tee /etc/apt/sources.list.d/zodiac.list
+sudo curl -fsSLo /etc/apt/keyrings/zodiac.asc https://chinese-zodiac-dev.github.io/key.asc
+echo "deb [signed-by=/etc/apt/keyrings/zodiac.asc] https://chinese-zodiac-dev.github.io stable main" | sudo tee /etc/apt/sources.list.d/zodiac.list
 ```
 
 安装和升级都是这条，装好就在后台运行，开机自动启动：
