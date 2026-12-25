@@ -22,7 +22,21 @@ sudo apt update
 | --- | --- | --- |
 | rooster-agent | 采集这台机器的状态，在本机查看，也可以推送给 rooster server | `sudo apt install rooster-agent` |
 
-升级前先运行 `sudo apt update`。卸载用 `sudo apt purge 工具名`。
+升级前先运行 `sudo apt update`。
+
+## 卸载
+
+```bash
+sudo apt purge rooster-agent
+```
+
+设置和本机存的数据会一起删掉，想留着就把 `purge` 换成 `remove`。
+
+软件源也不要了，就一起删掉：
+
+```bash
+sudo rm /etc/apt/sources.list.d/zodiac.list /etc/apt/keyrings/zodiac.asc
+```
 
 ## 使用条款
 
@@ -30,10 +44,6 @@ rooster-agent 可以免费安装和使用，个人和公司都可以。未经许
 
 软件按现状提供，不对使用后果负责。其中的第三方组件按各自的许可授权。
 
-## 不用这个软件源了
+## 维护
 
-```bash
-sudo rm /etc/apt/sources.list.d/zodiac.list /etc/apt/keyrings/zodiac.asc
-```
-
-安装包由 GitHub Actions 自动打包、签名、更新，不要手动改 `conf` 以外的文件。
+`dists`、`pool`、`db` 由 GitHub Actions 自动更新，不要手动改。
