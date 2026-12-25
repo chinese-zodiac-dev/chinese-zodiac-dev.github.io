@@ -2,27 +2,30 @@
 
 十二生肖工具的 apt 软件源，支持 Debian 和 Ubuntu，amd64 和 arm64。
 
-目前提供 **rooster-agent**：看好几台 Linux 机器的监控的采集端，装在每台机器上采集 CPU、内存、温度、硬盘健康、流量、容器、系统服务、进程和错误日志。rooster 本体还在测试中，源码不公开。
+目前有一个工具 **rooster-agent**：装在 Linux 机器上，用一条命令看它的 CPU、内存、温度、硬盘健康、流量、容器、系统服务、进程和错误日志。多台机器可以汇总到 rooster server 的网页上看，server 还在测试中，源码不公开。
 
-安装出问题或有建议，到本仓库的 [Issues](https://github.com/chinese-zodiac-dev/downloads/issues) 反馈。
+更多用法见[首页](https://chinese-zodiac-dev.github.io/downloads/)，安装出问题或有建议，到 [Issues](https://github.com/chinese-zodiac-dev/downloads/issues) 反馈。
 
-## 安装
+## 安装和升级
 
 每台机器先添加一次软件源：
 
 ```bash
 sudo curl -fsSLo /etc/apt/keyrings/zodiac.asc https://chinese-zodiac-dev.github.io/downloads/key.asc
 echo "deb [signed-by=/etc/apt/keyrings/zodiac.asc] https://chinese-zodiac-dev.github.io/downloads stable main" | sudo tee /etc/apt/sources.list.d/zodiac.list
-sudo apt update
 ```
 
-然后安装要用的工具：
+安装和升级都是这条，装好就在后台运行，开机自动启动：
 
-| 工具 | 做什么 | 安装和升级 |
-| --- | --- | --- |
-| rooster-agent | 采集这台机器的状态，在本机查看，也可以推送给 rooster server | `sudo apt install rooster-agent` |
+```bash
+sudo apt update && sudo apt install rooster-agent
+```
 
-升级前先运行 `sudo apt update`。
+看这台机器的状态：
+
+```bash
+rooster-agent status
+```
 
 ## 卸载
 
