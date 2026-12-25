@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>rooster-agent：用一条命令看 Linux 机器的状态</title>
+<meta name="description" content="装在 Debian 或 Ubuntu 上，采集 CPU、内存、磁盘、硬盘健康、流量、容器和系统服务，用命令查看。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3CclipPath id='c'%3E%3Crect width='200' height='200' rx='36'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='200' height='200' fill='%23ffc233'/%3E%3Cpath d='M0 200V96A52 52 0 0 1 52 148V200Z' fill='%230f7a5c'/%3E%3Cpath d='M0 200V140A60 60 0 0 1 60 200Z' fill='%230a5544'/%3E%3Cg fill='%23e8362b'%3E%3Ccircle cx='80' cy='40' r='21'/%3E%3Ccircle cx='108' cy='30' r='23'/%3E%3Ccircle cx='136' cy='42' r='20'/%3E%3Cellipse cx='165' cy='122' rx='13' ry='19'/%3E%3C/g%3E%3Cpath d='M56 94A52 52 0 0 1 160 94C160 126 168 156 168 200H30C32 158 56 140 56 94Z' fill='%23fff'/%3E%3Cpath d='M158 84L182 96L158 106Z' fill='%23f57c1f' stroke='%23f57c1f' stroke-width='13' stroke-linejoin='round'/%3E%3Ccircle cx='126' cy='88' r='12' fill='%2333200f'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* Mac 自带的圆体，直接指定粗体那一款；没有的系统用后面的黑体 */
+@font-face { font-family: Round; src: local("STYuanti-SC-Bold"), local("Yuanti SC Bold"); font-weight: 700; }
+/* 页面从上到下就是放大的鸡图标：黄底、鸡、左边翘起的绿尾巴。颜色都取自图标 */
+:root {
+  color-scheme: light dark;
+  --sky: #ffc233;
+  --sky2: #ffd566;
+  --ink: #33200f;
+  --ink2: #5c3d0c;
+  --body: #fff;
+  --tail: #0f7a5c;
+  --band: #0a5544;
+  --band-ink: #fff6df;
+  --band-ink2: #c3d9cb;
+  --band-line: rgb(255 246 223 / .18);
+  --band-well: rgb(255 246 223 / .1);
+  --band-btn: #ffc233;
+  --band-on: #33200f;
+  --paper: #fff9ea;
+  --term: #05291f;
+  --term-edge: transparent;
+  --round: Round, "Yuanti SC", "SF Pro Rounded", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+  --text: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei UI", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky: #07372b;
+    --sky2: #0c4d3c;
+    --ink: #fff6df;
+    --ink2: #cfdcc9;
+    --body: #fdf6e6;
+    --tail: #f0a51d;
+    --band: #ffc233;
+    --band-ink: #33200f;
+    --band-ink2: #5c3d0c;
+    --band-line: rgb(51 32 15 / .2);
+    --band-well: rgb(255 255 255 / .42);
+    --band-btn: #0a5544;
+    --band-on: #fff;
+    --paper: #052a21;
+    --term: #021611;
+    --term-edge: rgb(255 246 223 / .16);
+  }
+}
+
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+/* 屏幕越宽，字和间距一起放大，大屏不会只剩中间窄窄一列 */
+html { font-size: clamp(1rem, .5rem + .55vw, 1.5rem); scroll-behavior: smooth; background: var(--sky); -webkit-text-size-adjust: 100%; }
+body { font: 1rem/1.75 var(--text); color: var(--ink); }
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: .4rem; }
+[tabindex="-1"]:focus { outline: none; }
+h1, h2, h3, dt { text-wrap: balance; }
+h1, .band > h2 { font-family: var(--round); font-weight: 700; line-height: 1.2; }
+pre, code { font-family: var(--mono); }
+
+.wrap, .band > * { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+
+.top { display: flex; align-items: center; gap: .4rem 1.8rem; padding-block: 1.1rem; font-size: .95rem; }
+.top a { text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.top .home { display: flex; align-items: center; gap: .65rem; margin-right: auto; font: 700 1.05rem/1.3 var(--round); }
+.top svg { width: 2.3rem; flex: none; }
+
+/* 首屏：标题、鸡、终端依次往下 */
+.hero { position: relative; background: radial-gradient(60rem 34rem at 50% 20rem, var(--sky2), var(--sky)); padding-bottom: 7rem; }
+.hero h1 { margin-top: .9rem; text-align: center; font-size: clamp(2.7rem, 11vw, 5.4rem); letter-spacing: -.035em; line-height: 1.08; }
+.lead { margin: .7rem auto 0; width: min(100% - 2.5rem, 46rem); text-align: center; font-size: 1.18rem; line-height: 1.65; }
+.lead span { display: inline-block; }
+.bird { --w: clamp(12rem, 32vh, 19rem); display: block; overflow: visible; width: var(--w); margin: 1.1rem auto calc(var(--w) * -.19); transform-origin: 50% 100%; }
+.bird.nod { animation: nod .5s ease-in-out; }
+@keyframes nod { 40% { transform: rotate(-7deg) translateY(6px); } 70% { transform: rotate(2deg); } }
+
+.term {
+  --line: rgb(253 243 218 / .15); --well: rgb(253 243 218 / .08); --btn: #ffc233; --on-btn: #33200f; --soft: #b9cbbd;
+  position: relative; padding: 1.7rem 2rem 1.8rem; border-radius: 1.8rem; color: #fdf3da; background: var(--term); border: 1px solid var(--term-edge);
+}
+.steps { list-style: none; padding: 0; counter-reset: n; display: grid; gap: 1.15rem; }
+.steps li { counter-increment: n; }
+.steps h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .65rem; font: 600 1rem/1.5 var(--text); }
+.steps h2::before { content: counter(n); font: 700 1.35rem/1 var(--round); color: #ffc233; }
+.steps small { font-size: .875rem; font-weight: 400; color: var(--soft); }
+.steps .cmd { margin-top: .5rem; }
+
+.cmd { display: flex; align-items: flex-start; gap: .5rem; padding: .375rem .375rem .375rem 1rem; border-radius: .9rem; background: var(--well); }
+.cmd pre { flex: 1; min-width: 0; padding: .45rem 0; font-size: .86rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd pre span { display: block; padding-left: 1.4em; text-indent: -1.4em; }
+.copy { position: relative; flex: none; }
+.copy button { font: 600 .875rem/1 var(--text); color: var(--on-btn); background: var(--btn); border: 0; border-radius: .6rem; min-width: 3.8rem; min-height: 2.3rem; cursor: pointer; }
+.copy button:hover { filter: brightness(1.1); }
+.copy button:active { transform: scale(.96); }
+.tip {
+  position: absolute; right: 0; bottom: calc(100% + .5rem); white-space: nowrap; pointer-events: none;
+  padding: .5rem .7rem; border-radius: .55rem; font-size: .82rem; line-height: 1; color: var(--on-btn); background: var(--btn);
+  opacity: 0; transition: opacity .18s;
+}
+:is([data-copied], [data-failed]) + .tip { opacity: 1; }
+
+/* 第三步下面就是它的输出 */
+.out { margin-top: 1.1rem; padding: 0 1rem; font: .9rem/1.8 var(--mono); }
+.out table { width: 100%; margin: .7rem 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.out :is(th, td) { padding: .3rem .7rem; text-align: right; white-space: nowrap; font-weight: 400; border-top: 1px solid var(--line); }
+.out :is(th, td):first-child { text-align: left; padding-left: 0; }
+.out :is(th, td):last-child { padding-right: 0; }
+.out thead th { border: 0; color: var(--soft); }
+.out .use { width: 40%; padding-left: 2.4rem; text-align: left; }
+.out td.use > span { display: flex; align-items: center; gap: .7rem; }
+.out td.use b { min-width: 2.2rem; font-weight: 400; text-align: right; }
+.bar { flex: 0 1 14rem; height: .6rem; border-radius: 1rem; background: linear-gradient(var(--c, #4fd39f) 0 0) 0 / var(--p) 100% no-repeat var(--line); }
+.out dl { display: grid; grid-template-columns: repeat(2, auto 1fr); gap: 0 1.2rem; }
+.out dt { color: var(--soft); }
+.note { margin-top: .8rem; font: .82rem/1.6 var(--text); color: var(--soft); }
+
+/* 下面每块占满整个宽度 */
+.band { position: relative; padding-block: clamp(3.2rem, 7vw, 5.5rem); }
+.band > h2 { font-size: clamp(1.75rem, 6vw, 2.6rem); }
+
+.commands { --line: var(--band-line); --well: var(--band-well); --btn: var(--band-btn); --on-btn: var(--band-on); color: var(--band-ink); background: var(--band); }
+/* 尾巴从这块的左上角往上翘，宽度跟着终端旁边的空白走 */
+.commands > .tail { position: absolute; left: 0; bottom: calc(100% - 1px); margin: 0; width: clamp(3.4rem, 50vw - 34.5rem, 18rem); }
+.rows { margin-top: 1.6rem; }
+.rows > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: .6rem 2rem; align-items: center; padding: .85rem 0; border-top: 1px solid var(--line); }
+.rows h3 { font: 600 1.06rem/1.5 var(--text); }
+.rows p { font-size: .875rem; line-height: 1.6; color: var(--band-ink2); }
+
+.sees { background: var(--paper); }
+.sees > p { margin-top: .6rem; color: var(--ink2); }
+.sees dl { margin-top: 2.2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.2rem 2.4rem; }
+.sees dt { font: 700 1.35rem/1.4 var(--round); }
+.sees dd { margin: .3rem 0 0; font-size: .95rem; color: var(--ink2); text-wrap: pretty; }
+
+.end { padding-block: 3.2rem; }
+.end > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3.5rem; }
+.end h2 { font: 700 1.25rem/1.4 var(--round); }
+.end p { margin-top: .5rem; font-size: .95rem; text-wrap: pretty; }
+
+@media (max-width: 860px) {
+  .sees dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+  .rows > div { grid-template-columns: minmax(0, 1fr); padding: 1rem 0; }
+}
+@media (max-width: 600px) {
+  .wrap, .band > * { width: calc(100% - 2rem); }
+  .top { gap: 1rem; font-size: .875rem; }
+  .top .home span { display: none; }
+  .lead { font-size: 1.05rem; }
+  .bird { --w: 11rem; }
+  .hero .term { width: calc(100% - 1.25rem); padding: 1.3rem .9rem 1.4rem; border-radius: 1.4rem; }
+  .cmd { padding-left: .8rem; }
+  .cmd.long { flex-direction: column; align-items: stretch; gap: .1rem; padding: .375rem .8rem .8rem; }
+  .cmd.long button { width: 100%; }
+  .out { padding: 0 .2rem; font-size: .8rem; }
+  .out :is(th, td) { padding-inline: .35rem; }
+  .out .use { padding-left: 1rem; }
+  .out .wide { display: none; }
+  .out dl { grid-template-columns: auto 1fr; }
+  .end > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bird.nod { animation: none; }
+  .tip { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <header class="top wrap">
+    <a class="home" href="https://github.com/chinese-zodiac-dev" aria-label="十二生肖工具，GitHub 主页">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><clipPath id="c"><rect width="200" height="200" rx="46"/></clipPath><g clip-path="url(#c)"><path fill="#ffc233" d="M0 0h200v200H0z"/><path d="M0 200V96A52 52 0 0 1 52 148V200Z" fill="#0f7a5c"/><path d="M0 200V140A60 60 0 0 1 60 200Z" fill="#0a5544"/><g fill="#e8362b"><circle cx="80" cy="40" r="21"/><circle cx="108" cy="30" r="23"/><circle cx="136" cy="42" r="20"/><ellipse cx="165" cy="122" rx="13" ry="19"/></g><path d="M56 94A52 52 0 0 1 160 94C160 126 168 156 168 200H30C32 158 56 140 56 94Z" fill="#fff"/><path d="M158 84L182 96L158 106Z" fill="#f57c1f" stroke="#f57c1f" stroke-width="13" stroke-linejoin="round"/><circle cx="126" cy="88" r="12" fill="#33200f"/></g></svg>
+      <span>十二生肖工具</span>
+    </a>
+    <a href="#commands">常用命令</a>
+    <a href="#sees">能看到什么</a>
+    <a href="https://github.com/chinese-zodiac-dev/downloads">GitHub 仓库</a>
+  </header>
+
+  <main id="install">
+    <h1>rooster-agent</h1>
+    <p class="lead"><span>装在 Linux 机器上，</span><span>用一条命令看它现在怎么样。</span><br><span>支持 Debian 和 Ubuntu，</span><span>amd64 和 arm64。</span></p>
+    <svg class="bird" viewBox="14 4 160 152" aria-hidden="true"><g transform="matrix(-1 0 0 1 200 0)"><g fill="#e8362b"><circle cx="80" cy="40" r="21"/><circle cx="108" cy="30" r="23"/><circle cx="136" cy="42" r="20"/><ellipse cx="165" cy="122" rx="13" ry="19"/></g><path d="M56 94A52 52 0 0 1 160 94C160 126 168 156 168 200H30C32 158 56 140 56 94Z" fill="var(--body)"/><path d="M158 84L182 96L158 106Z" fill="#f57c1f" stroke="#f57c1f" stroke-width="13" stroke-linejoin="round"/><circle cx="126" cy="88" r="12" fill="#33200f"/></g></svg>
+    <div class="term wrap">
+      <ol class="steps">
+        <li>
+          <h2>添加软件源 <small>每台机器只做一次</small></h2>
+          <div class="cmd long"><pre id="c1"><span>sudo curl -fsSLo /etc/apt/keyrings/zodiac.asc https://chinese-zodiac-dev.github.io/downloads/key.asc
+</span><span>echo "deb [signed-by=/etc/apt/keyrings/zodiac.asc] https://chinese-zodiac-dev.github.io/downloads stable main" | sudo tee /etc/apt/sources.list.d/zodiac.list</span></pre></div>
+        </li>
+        <li>
+          <h2>安装 <small>装好就在后台运行，开机自动启动</small></h2>
+          <div class="cmd"><pre id="c2">sudo apt update &amp;&amp; sudo apt install rooster-agent</pre></div>
+        </li>
+        <li>
+          <h2>看状态</h2>
+          <div class="cmd"><pre id="c3">rooster-agent status</pre></div>
+        </li>
+      </ol>
+      <div class="out" role="group" aria-label="rooster-agent status 的输出示例">
+        <p>rooster-agent 0.0.1，已运行 12 天</p>
+        <table>
+          <thead><tr><th scope="col">资源</th><th scope="col">已用</th><th scope="col" class="use">使用率</th><th scope="col">可用</th><th scope="col" class="wide">总量</th></tr></thead>
+          <tbody>
+            <tr><td>CPU</td><td>-</td><td class="use"><span><b>7%</b> <i class="bar" style="--p:7%"></i></span></td><td>-</td><td class="wide">4 核</td></tr>
+            <tr><td>内存</td><td>3.1 GB</td><td class="use"><span><b>39%</b> <i class="bar" style="--p:39%"></i></span></td><td>4.9 GB</td><td class="wide">8.0 GB</td></tr>
+            <tr><td>磁盘 /</td><td>41.2 GB</td><td class="use"><span><b>82%</b> <i class="bar" style="--p:82%;--c:#ffc233"></i></span></td><td>9.1 GB</td><td class="wide">52.6 GB</td></tr>
+          </tbody>
+        </table>
+        <dl>
+          <dt>负载</dt><dd>0.42 / 0.38 / 0.31</dd>
+          <dt>温度</dt><dd>47 ℃</dd>
+          <dt>网速</dt><dd>入站 1.2 MB/s，出站 340 KB/s</dd>
+          <dt>容器</dt><dd>6 个运行中，1 个未运行</dd>
+          <dt>系统服务</dt><dd>31 个运行中</dd>
+        </dl>
+        <p class="note">示例数据，省略了部分内容</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section class="band commands" id="commands" tabindex="-1">
+  <svg class="tail" viewBox="0 96 60 104" aria-hidden="true"><path d="M0 200V96A52 52 0 0 1 52 148V200Z" fill="var(--tail)"/><path d="M0 200V140A60 60 0 0 1 60 200Z" fill="var(--band)"/></svg>
+    <h2>常用命令</h2>
+    <div class="rows">
+      <div><h3>看总览</h3><div class="cmd"><pre id="c4">rooster-agent status</pre></div></div>
+      <div><div><h3>看全部细节</h3><p>立即采集一次再输出</p></div><div class="cmd"><pre id="c5">sudo rooster-agent check</pre></div></div>
+      <div><div><h3>改设置</h3><p>改完重启才生效</p></div><div class="cmd"><pre id="c6"><span>sudo nano /etc/rooster-agent.env
+</span><span>sudo systemctl restart rooster-agent</span></pre></div></div>
+      <div><h3>升级</h3><div class="cmd"><pre id="c7">sudo apt update &amp;&amp; sudo apt install rooster-agent</pre></div></div>
+      <div><div><h3>卸载</h3><p>想留着设置和数据，把 purge 换成 remove</p></div><div class="cmd"><pre id="c8">sudo apt purge rooster-agent</pre></div></div>
+      <div><div><h3>去掉软件源</h3><p>以后不再从这里安装和升级</p></div><div class="cmd"><pre id="c9">sudo rm /etc/apt/sources.list.d/zodiac.list /etc/apt/keyrings/zodiac.asc</pre></div></div>
+    </div>
+</section>
+
+<section class="band sees" id="sees" tabindex="-1">
+    <h2>能看到什么</h2>
+    <p>下面是 <code>sudo rooster-agent check</code> 的内容。机器上没有的，比如没装 Docker，就不显示。</p>
+    <dl>
+      <div><dt>资源</dt><dd>CPU、内存、交换分区、负载、温度</dd></div>
+      <div><dt>磁盘</dt><dd>每个文件系统的用量和读写速度</dd></div>
+      <div><dt>硬盘健康</dt><dd>SMART 结果、温度、通电时间。需要先装 smartmontools</dd></div>
+      <div><dt>网络</dt><dd>每块网卡的网速、累计流量、错误和丢包</dd></div>
+      <div><dt>容器</dt><dd>运行和健康状态、CPU、内存、网速、重启次数</dd></div>
+      <div><dt>系统服务</dt><dd>运行中的数量、失败的服务，以及每个服务的网速</dd></div>
+      <div><dt>进程</dt><dd>占内存最多的 12 个，附 CPU 占用</dd></div>
+      <div><dt>日志</dt><dd>最近 24 小时的 SSH 登录、内存不足、硬盘错误和其他错误</dd></div>
+    </dl>
+</section>
+
+<footer class="band end">
+  <div>
+    <div>
+      <h2>使用条款</h2>
+      <p>个人和公司都可以免费安装和使用。未经许可，不得修改、转售或重新分发安装包。</p>
+      <p>软件按现状提供，不对使用后果负责。其中的第三方组件按各自的许可授权。</p>
+    </div>
+    <div>
+      <h2>反馈问题</h2>
+      <p>安装出问题或有建议，到 <a href="https://github.com/chinese-zodiac-dev/downloads/issues">GitHub Issues</a> 告诉我们。</p>
+      <p>rooster 本体可以把多台机器放在一个网页里看，还在测试中，源码不公开。</p>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+// 每个命令框配一个复制按钮。没有 JS 时命令照样能选中复制，所以按钮由 JS 加
+for (const pre of document.querySelectorAll('.cmd pre')) {
+  const name = pre.closest('li, .rows > div').querySelector('h2, h3').firstChild.textContent.trim();
+  pre.insertAdjacentHTML('afterend', `<div class="copy"><button type="button" command="--copy" commandfor="${pre.id}">复制</button><span class="tip" role="status"></span></div>`);
+  pre.nextElementSibling.firstChild.setAttribute('aria-label', `复制「${name}」的命令`);
+}
+
+const bird = document.querySelector('.bird');
+bird.addEventListener('animationend', () => bird.classList.remove('nod'));
+const timers = new WeakMap();
+let last = '';
+function report(button, ok) {
+  const tip = button.nextElementSibling;
+  clearTimeout(timers.get(button));
+  delete button.dataset.copied;
+  delete button.dataset.failed;
+  button.dataset[ok ? 'copied' : 'failed'] = '';
+  let text = ok ? '已复制' : '复制失败，请手动选中';
+  if (text === last) text += '\u00A0'; // 和上次一样时读屏软件不会再念，加个空格
+  last = text;
+  tip.textContent = '';
+  requestAnimationFrame(() => (tip.textContent = text));
+  if (ok) bird.classList.add('nod');
+  timers.set(button, setTimeout(() => {
+    delete button.dataset.copied;
+    delete button.dataset.failed;
+    tip.textContent = '';
+  }, 2000));
+}
+async function copy(button, target) {
+  try {
+    await navigator.clipboard.writeText(target.textContent.trim());
+    report(button, true);
+  } catch {
+    report(button, false);
+  }
+}
+if ('CommandEvent' in window) {
+  document.addEventListener('command', (e) => e.command === '--copy' && copy(e.source, e.target), true);
+} else {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button[command="--copy"]');
+    if (b) copy(b, document.getElementById(b.getAttribute('commandfor')));
+  });
+}
+</script>
+</body>
+</html>
